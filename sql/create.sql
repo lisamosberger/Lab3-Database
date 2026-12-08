@@ -28,7 +28,23 @@ values ('Ben', '0784432345'),
 insert into workout_class (name, weekday, start_time, max_spots, instructor_id)
 values ('Yoga', 'Monday','09:00', '15','1'),
        ('Spinning','Monday', '18:00', '13','1'),
-       ('Pilates','Tuesday', '08:00', '20','2'),
-       ('Boxing', 'Wednesday','11:00','5','2');
+       ('Pilates','Tuesday', '08:00', '20','1'),
+       ('Boxing', 'Wednesday','11:00','5','1');
 
 
+-- Task 3:
+select * from workout_class
+where weekday = 'Monday'
+order by start_time;
+
+select w.name as class_name, w.start_time as start_time, w.weekday as weekday, i.name as instructor from workout_class w
+join instructor i on w.instructor_id = i.id;
+
+select i.name as instructor, count(w.id) as number_of_classes
+from instructor i join workout_class w on i.id = w.instructor_id
+group by i.id;
+
+select i.name as instructor
+from instructor i
+left join workout_class w on i.id = w.instructor_id
+where w.id is null;
