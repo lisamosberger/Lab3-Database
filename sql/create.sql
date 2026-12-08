@@ -16,4 +16,4 @@ create table workout_class(
     max_spots int check ( max_spots > 0 ) not null ,
     instructor_id int not null ,
     foreign key (instructor_id) references instructor(id)
-)
+);
