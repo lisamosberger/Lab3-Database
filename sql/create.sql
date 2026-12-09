@@ -31,7 +31,20 @@ values ('Yoga', 'Monday','09:00', '15','1'),
        ('Pilates','Tuesday', '08:00', '20','1'),
        ('Boxing', 'Wednesday','11:00','5','1');
 
+-- Task 8
+create table member (
+    id int auto_increment primary key ,
+    name varchar(50) not null ,
+    email varchar(50) not null unique
+);
 
+create table booking (
+    member_id int not null,
+    workout_class_id int not null,
+    primary key (member_id, workout_class_id),
+    foreign key (member_id) references member (id),
+    foreign key (workout_class_id) references workout_class(id)
+);
 -- Task 3:
 select * from workout_class
 where weekday = 'Monday'
