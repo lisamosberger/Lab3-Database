@@ -1,7 +1,6 @@
 package com.lab3;
 
 import jakarta.persistence.*;
-import org.hibernate.boot.models.annotations.internal.CascadeAnnotation;
 
 import java.util.ArrayList;
 import java.util.List;
