@@ -57,4 +57,9 @@ public class Member {
         this.workoutClasses = workoutClasses;
     }
 
+    public void addWorkoutclass(WorkoutClass workoutClass){
+        this.workoutClasses.add(workoutClass);
+        workoutClass.getMembers().add(this);
+    }
+
 }
