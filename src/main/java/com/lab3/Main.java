@@ -28,6 +28,7 @@
             PersistenceConfiguration config = new PersistenceConfiguration("gym")
                     .managedClass(WorkoutClass.class)
                     .managedClass(Instructor.class)
+                    .managedClass(Member.class)
                     .property("hibernate.show_sql", "true")
                     .property("hibernate.format_sql", "true")
                     .property("hibernate.highlight_sql","true")
@@ -68,12 +69,25 @@
                 repository.delete(basketball.getId());
                 IO.println(repository.findById(basketball.getId()));
 
+                var memberRepo = new MemberRepository(emf);
+
+                IO.println("All Members: \n");
+                memberRepo.findAll().forEach(m -> IO.println(m.getId() + " | " + m.getName() + " | " + m.getEmail() + " | "));
+
+                IO.println("Classes from Member with id = 3");
+                memberRepo.findClassesByMember(3).forEach(w -> IO.println(print(w)));
+
+                boolean booked = memberRepo.bookClass(3, 3);
+                IO.println("booked = " + booked);
+
+                IO.println("Classes from Member 3 after booking a new pass\n ");
+                memberRepo.findClassesByMember(3).forEach(w -> IO.println(print(w)));
             }
         }
 
         private static String print (WorkoutClass wc) {
             return wc.getId() + " | Name:" + wc.getName() + " | Space:" + wc.getMaxSpots()
-                    + " | Instructor: " + wc.getInstructor() + " | start time:" + wc.getStartTime();
+                    + " | Instructor: " + wc.getInstructor().getName() + " | start time:" + wc.getStartTime();
 
         }
 
