@@ -3,6 +3,8 @@ package com.lab3;
 import jakarta.persistence.*;
 
 import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "workout_class")
@@ -36,6 +38,17 @@ public class WorkoutClass {
 
     public String getName() {
         return name;
+    }
+
+    @ManyToMany(mappedBy = "workoutClasses")
+    private Set<Member> members = new HashSet<>();
+
+    public Set<Member> getMembers(){
+        return members;
+    }
+
+    public void setMembers(Set<Member> members){
+        this.members = members;
     }
 
     public void setName(String name) {
