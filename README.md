@@ -447,6 +447,20 @@ public class WorkoutClassRepository {
     }
 ```
 
+## Task 8: Write a SQL query for the numbers of booking
+```sql
+select w.name as class_name, count(b.member_id) as number_of_bookings
+from workout_class w join booking b on w.id = b.workout_class_id
+group by w.name;
+```
+*Output:*
+| class\_name | number\_of\_bookings |
+| :--- | :--- |
+| Yoga | 2 |
+| Spinning | 2 |
+| Pilates | 1 |
+| Boxing | 1 |
+
 
 
 
