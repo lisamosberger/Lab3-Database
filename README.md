@@ -58,26 +58,42 @@ where w.id is null;
 
 ## 1. Database (sql/create.sql)
 ```sql
+-- Task 1 (updated with member and booked):
 -- Task 1:
 drop database if exists gymdb;
 Create database gymdb;
 use gymdb;
 
 create table instructor (
-    id int auto_increment primary key,
-    name varchar(50) not null ,
-    phone varchar(12)not null
+                            id int auto_increment primary key,
+                            name varchar(50) not null ,
+                            phone varchar(12)not null
 );
 
 create table workout_class(
-    id int auto_increment primary key,
-    name varchar(50) not null ,
-    weekday varchar(50) not null check ( weekday in ('Monday', 'Tuesday','Wednesday','Thursday',
-                                                    'Friday','Saturday','Sunday')),
-    start_time time not null ,
-    max_spots int check ( max_spots > 0 ) not null ,
-    instructor_id int not null ,
-    foreign key (instructor_id) references instructor(id)
+                              id int auto_increment primary key,
+                              name varchar(50) not null ,
+                              weekday varchar(50) not null check ( weekday in ('Monday', 'Tuesday','Wednesday','Thursday',
+                                                                               'Friday','Saturday','Sunday')),
+                              start_time time not null ,
+                              max_spots int check ( max_spots > 0 ) not null ,
+                              instructor_id int not null ,
+                              foreign key (instructor_id) references instructor(id)
+);
+
+-- Task 8
+create table member (
+                        id int auto_increment primary key ,
+                        name varchar(50) not null ,
+                        email varchar(50) not null unique
+);
+
+create table booking (
+                         member_id int not null,
+                         workout_class_id int not null,
+                         primary key (member_id, workout_class_id),
+                         foreign key (member_id) references member (id),
+                         foreign key (workout_class_id) references workout_class(id)
 );
 
 -- Task 2:
@@ -91,6 +107,24 @@ values ('Yoga', 'Monday','09:00', '15','1'),
        ('Pilates','Tuesday', '08:00', '20','1'),
        ('Boxing', 'Wednesday','11:00','5','1');
 
+insert into member( name, email)
+values ('Lisa', 'lisa@gmail.com'),
+       ('Toby','toby@gmail.com'),
+       ('Tomas','tomas@gmail.com'),
+       ('Laura','laura@gmail.com');
+
+insert into booking(member_id, workout_class_id)
+values (1,1),
+       (4,2),
+       (2,1),
+       (4,3),
+       (3,4),
+       (2,2);
+
+select w.name as class_name, count(b.member_id) as number_of_bookings
+from workout_class w join booking b on w.id = b.workout_class_id
+group by w.name;
+
 
 -- Task 3:
 select * from workout_class
@@ -98,7 +132,7 @@ where weekday = 'Monday'
 order by start_time;
 
 select w.name as class_name, w.start_time as start_time, w.weekday as weekday, i.name as instructor from workout_class w
-join instructor i on w.instructor_id = i.id;
+                                                                                                             join instructor i on w.instructor_id = i.id;
 
 select i.name as instructor, count(w.id) as number_of_classes
 from instructor i join workout_class w on i.id = w.instructor_id
@@ -106,7 +140,7 @@ group by i.id;
 
 select i.name as instructor
 from instructor i
-left join workout_class w on i.id = w.instructor_id
+         left join workout_class w on i.id = w.instructor_id
 where w.id is null;
 
 ```
@@ -126,7 +160,7 @@ import java.util.List;
 @Entity
 @Table(name = "instructor")
 @NamedEntityGraph(name = "instructor.withWorkoutClasses",
-attributeNodes = @NamedAttributeNode("workoutClasses"))
+        attributeNodes = @NamedAttributeNode("workoutClasses"))
 public class Instructor {
 
     @Id
@@ -186,6 +220,8 @@ package com.lab3;
 import jakarta.persistence.*;
 
 import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "workout_class")
@@ -219,6 +255,17 @@ public class WorkoutClass {
 
     public String getName() {
         return name;
+    }
+
+    @ManyToMany(mappedBy = "workoutClasses")
+    private Set<Member> members = new HashSet<>();
+
+    public Set<Member> getMembers(){
+        return members;
+    }
+
+    public void setMembers(Set<Member> members){
+        this.members = members;
     }
 
     public void setName(String name) {
@@ -255,6 +302,76 @@ public class WorkoutClass {
 
     public void setInstructor(Instructor instructor) {
         this.instructor = instructor;
+    }
+
+
+}
+```
+
+### Member.java
+```java
+package com.lab3;
+
+import jakarta.persistence.*;
+import org.hibernate.annotations.AnyDiscriminatorImplicitValues;
+import org.hibernate.jdbc.Work;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = "member")
+public class Member {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    private String name;
+
+    private String email;
+
+    @ManyToMany
+    @JoinTable(name = "booking",
+    joinColumns = @JoinColumn(name = "member_id"),
+    inverseJoinColumns = @JoinColumn(name = "workout_class_id"))
+    private Set<WorkoutClass> workoutClasses = new HashSet<>();
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Set<WorkoutClass> getWorkoutClasses() {
+        return workoutClasses;
+    }
+
+    public void setWorkoutClasses(Set<WorkoutClass> workoutClasses) {
+        this.workoutClasses = workoutClasses;
+    }
+
+    public void addWorkoutclass(WorkoutClass workoutClass){
+        this.workoutClasses.add(workoutClass);
+        workoutClass.getMembers().add(this);
     }
 }
 ```
@@ -362,11 +479,89 @@ public class WorkoutClassRepository {
 }
 ```
 
-## 4. Main 
+### MemberRepository.java
+```java
+package com.lab3;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+
+import java.util.List;
+import java.util.function.Function;
+
+public class MemberRepository {
+
+    private EntityManagerFactory emf;
+
+    public MemberRepository(EntityManagerFactory emf){
+        this.emf = emf;
+    }
+
+    public Member findbyId(int id) {
+        try (var em = emf.createEntityManager()){
+            return em.find(Member.class, id);
+        }
+    }
+
+    public List<Member> findAll(){
+        try (var em = emf.createEntityManager()){
+            return em.createQuery("select m from Member m", Member.class)
+                    .getResultList();
+        }
+    }
+
+    public boolean bookClass(int memberId, int workoutClassId) {
+        return inTransaction(em -> {
+            var member = em.find(Member.class, memberId);
+            var workoutClass = em.find(WorkoutClass.class, workoutClassId);
+
+            if (member == null || workoutClass == null) {
+                return false;
+            }
+
+            member.addWorkoutclass(workoutClass);
+            return true;
+        });
+    }
+
+    public List<WorkoutClass> findClassesByMember(int id) {
+        try (var em = emf.createEntityManager()){
+            return em.createQuery(
+                    "select w from Member m join m.workoutClasses w where m.id" +
+                            "= :memberId order by w.weekday, w.startTime",
+                    WorkoutClass.class
+            ).setParameter("memberId", id)
+                    .getResultList();
+        }
+    }
+
+    public <T> T inTransaction(Function<EntityManager, T> work) {
+        try (EntityManager em = emf.createEntityManager()){
+            var tx = em.getTransaction();
+            try {
+                tx.begin();
+
+                T result = work.apply(em);
+
+                tx.commit();
+                return result;
+            } catch (Exception e) {
+                if (!tx.isActive()) {
+                    tx.rollback();
+                }
+                throw e;
+            }
+        }
+    }
+
+}
+```
+
+## 4. Main (updated to VG requirements)
 
 ### Main.java
 ```java
-    package com.lab3;
+        package com.lab3;
 
     import com.zaxxer.hikari.HikariConfig;
     import com.zaxxer.hikari.HikariDataSource;
@@ -396,6 +591,7 @@ public class WorkoutClassRepository {
             PersistenceConfiguration config = new PersistenceConfiguration("gym")
                     .managedClass(WorkoutClass.class)
                     .managedClass(Instructor.class)
+                    .managedClass(Member.class)
                     .property("hibernate.show_sql", "true")
                     .property("hibernate.format_sql", "true")
                     .property("hibernate.highlight_sql","true")
@@ -436,14 +632,28 @@ public class WorkoutClassRepository {
                 repository.delete(basketball.getId());
                 IO.println(repository.findById(basketball.getId()));
 
+                var memberRepo = new MemberRepository(emf);
+
+                IO.println("All Members: \n");
+                memberRepo.findAll().forEach(m -> IO.println(m.getId() + " | " + m.getName() + " | " + m.getEmail() + " | "));
+
+                IO.println("Classes from Member with id = 3");
+                memberRepo.findClassesByMember(3).forEach(w -> IO.println(print(w)));
+
+                boolean booked = memberRepo.bookClass(3, 3);
+                IO.println("booked = " + booked);
+
+                IO.println("Classes from Member 3 after booking a new pass\n ");
+                memberRepo.findClassesByMember(3).forEach(w -> IO.println(print(w)));
             }
         }
 
         private static String print (WorkoutClass wc) {
             return wc.getId() + " | Name:" + wc.getName() + " | Space:" + wc.getMaxSpots()
-                    + " | Instructor: " + wc.getInstructor() + " | start time:" + wc.getStartTime();
+                    + " | Instructor: " + wc.getInstructor().getName() + " | start time:" + wc.getStartTime();
 
         }
+
     }
 ```
 
@@ -460,6 +670,8 @@ group by w.name;
 | Spinning | 2 |
 | Pilates | 1 |
 | Boxing | 1 |
+
+
 
 
 
