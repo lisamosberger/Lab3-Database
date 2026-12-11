@@ -1,4 +1,10 @@
-# LAB 3
+# LAB 3: Gym
+ 
+The purpose of this assignment is to practice mapping a relational database to Java objects and to understand 
+how relationships between tables work in JPA (@ManyToMany, @ManyToOne, @OneToMany).
+
+A gym with instructors, workout classes, members and bookings. Build with Java, Hibernate 7, HikariCP and MySQL.
+
 
 ## *Task 3:* Write the queries and answers
 ### Session on a specific day ordered by time
