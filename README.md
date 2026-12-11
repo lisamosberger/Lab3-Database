@@ -54,7 +54,7 @@ where w.id is null;
 | Anna |
 
 
-# Task 6: ALL SQL AND JAVA CODE
+# Task 7: ALL SQL AND JAVA CODE
 
 ## 1. Database (sql/create.sql)
 ```sql
@@ -378,7 +378,7 @@ public class Member {
 
 ## 3. Repository
  
-## WorkoutClassRepository.java
+### WorkoutClassRepository.java
 ```java
 package com.lab3;
 
@@ -561,7 +561,7 @@ public class MemberRepository {
 
 ### Main.java
 ```java
-        package com.lab3;
+    package com.lab3;
 
     import com.zaxxer.hikari.HikariConfig;
     import com.zaxxer.hikari.HikariDataSource;
@@ -622,7 +622,7 @@ public class MemberRepository {
                     IO.println("All Classes: \n");
                     repository.findAll(10).forEach(wc -> IO.println(print(wc)));
 
-                    IO.println("Classes on Monday: n");
+                    IO.println("Classes on Monday: \n");
                     repository.findByWeekDay("Monday").forEach(wc -> IO.println(print(wc)));
 
                     basketball.setMaxSpots(20);
