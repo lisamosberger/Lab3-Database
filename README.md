@@ -451,7 +451,7 @@ public class WorkoutClassRepository {
 
                 tx.commit();
             } catch (Exception e) {
-                if (!tx.isActive()){
+                if (tx.isActive()){
                     tx.rollback();
                 } throw e;
             }
@@ -469,7 +469,7 @@ public class WorkoutClassRepository {
                 tx.commit();
                 return result;
             } catch (Exception e) {
-                if (!tx.isActive()) {
+                if (tx.isActive()) {
                     tx.rollback();
                 }
                 throw e;
@@ -546,7 +546,7 @@ public class MemberRepository {
                 tx.commit();
                 return result;
             } catch (Exception e) {
-                if (!tx.isActive()) {
+                if (tx.isActive()) {
                     tx.rollback();
                 }
                 throw e;
